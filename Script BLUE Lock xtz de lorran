@@ -1,0 +1,111 @@
+
+-- BLUE LOCK LIMITED HUB
+-- Mobile UI | Local Preview
+
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+
+local player = Players.LocalPlayer
+local gui = Instance.new("ScreenGui")
+gui.Name = "BlueLockHub"
+gui.ResetOnSpawn = false
+gui.Parent = game:GetService("CoreGui")
+
+local main = Instance.new("Frame")
+main.Size = UDim2.fromOffset(290, 350)
+main.Position = UDim2.new(0.5, -145, 0.5, -175)
+main.BackgroundColor3 = Color3.fromRGB(12, 15, 28)
+main.Active = true
+main.Draggable = true
+main.Parent = gui
+
+Instance.new("UICorner", main).CornerRadius = UDim.new(0, 12)
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 45)
+title.BackgroundColor3 = Color3.fromRGB(15, 90, 200)
+title.Text = "BLUE LOCK HUB"
+title.TextColor3 = Color3.new(1,1,1)
+title.Font = Enum.Font.GothamBold
+title.TextSize = 18
+title.Parent = main
+
+local minimize = Instance.new("TextButton")
+minimize.Size = UDim2.fromOffset(35, 35)
+minimize.Position = UDim2.new(1, -40, 0, 5)
+minimize.Text = "-"
+minimize.Parent = main
+
+local content = Instance.new("ScrollingFrame")
+content.Position = UDim2.fromOffset(10, 55)
+content.Size = UDim2.new(1, -20, 1, -65)
+content.BackgroundTransparency = 1
+content.ScrollBarThickness = 3
+content.Parent = main
+
+local layout = Instance.new("UIListLayout")
+layout.Padding = UDim.new(0, 7)
+layout.Parent = content
+
+local effects = {
+    "Blue Flame",
+    "Lightning Goal",
+    "Explosion Goal",
+    "Isagi Aura",
+    "Rin Aura",
+    "Nagi Aura",
+    "Phantom Limited",
+    "Eclipse Limited"
+}
+
+local function notify(name)
+    local old = gui:FindFirstChild("Preview")
+    if old then old:Destroy() end
+
+    local preview = Instance.new("TextLabel")
+    preview.Name = "Preview"
+    preview.Size = UDim2.fromOffset(250, 45)
+    preview.Position = UDim2.new(0.5, -125, 1, -60)
+    preview.BackgroundColor3 = Color3.fromRGB(15, 90, 200)
+    preview.TextColor3 = Color3.new(1,1,1)
+    preview.Text = "Preview: " .. name
+    preview.Font = Enum.Font.GothamBold
+    preview.TextSize = 14
+    preview.Parent = gui
+
+    Instance.new("UICorner", preview).CornerRadius = UDim.new(0, 9)
+
+    task.delay(3, function()
+        if preview.Parent then preview:Destroy() end
+    end)
+end
+
+for _, name in ipairs(effects) do
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.new(1, -5, 0, 42)
+    button.BackgroundColor3 = Color3.fromRGB(30, 40, 65)
+    button.TextColor3 = Color3.new(1,1,1)
+    button.Text = name
+    button.Font = Enum.Font.GothamBold
+    button.TextSize = 13
+    button.Parent = content
+
+    Instance.new("UICorner", button).CornerRadius = UDim.new(0, 8)
+
+    button.Activated:Connect(function()
+        notify(name)
+    end)
+end
+
+layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+    content.CanvasSize = UDim2.fromOffset(
+        0, layout.AbsoluteContentSize.Y + 10
+    )
+end)
+
+minimize.Activated:Connect(function()
+    content.Visible = not content.Visible
+    main.Size = content.Visible
+        and UDim2.fromOffset(290, 350)
+        or UDim2.fromOffset(290, 45)
+end)
